@@ -25,6 +25,9 @@ public class ChargingLimitPreference extends SliderPreference
         implements Slider.OnSliderTouchListener {
     private static final String TAG = ChargingLimitPreference.class.getSimpleName();
 
+    private static final int MIN_LIMIT = 70;
+    private static final int MAX_LIMIT = 100;
+
     private Slider mSlider;
 
     private TextView mChargingLimitValue;
@@ -49,10 +52,10 @@ public class ChargingLimitPreference extends SliderPreference
         mSlider.setLabelBehavior(LabelFormatter.LABEL_FLOATING);
         mSlider.setStepSize(1);
         mSlider.setTickVisible(false);
-        mSlider.setValueFrom(70);
-        mSlider.setValueTo(100);
+        mSlider.setValueFrom(MIN_LIMIT);
+        mSlider.setValueTo(MAX_LIMIT);
 
-        int currLimit = getSetting();
+        int currLimit = clampLimit(getSetting());
         mSlider.setValue(currLimit);
         updateValue(currLimit);
     }
@@ -70,10 +73,15 @@ public class ChargingLimitPreference extends SliderPreference
     }
 
     public void setValue(final int value) {
+        final int clamped = clampLimit(value);
         if (mSlider != null) {
-            mSlider.setValue(value);
+            mSlider.setValue(clamped);
         }
-        updateValue(value);
+        updateValue(clamped);
+    }
+
+    private static int clampLimit(final int value) {
+        return Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, value));
     }
 
     protected int getSetting() {
